@@ -1,0 +1,43 @@
+[Unit]
+Description=tmux-deck Web UI for tmux sessions
+After=network.target
+
+[Service]
+Type=simple
+User=tmuxdeck
+Group=tmuxdeck
+WorkingDirectory=/opt/tmux-deck
+ExecStart=/usr/bin/node /opt/tmux-deck/dist/server/index.js
+Restart=on-failure
+RestartSec=3
+
+Environment=NODE_ENV=production
+Environment=TMUX_DECK_CONFIG=/etc/tmux-deck/config.yaml
+# Keep tmux socket inside a dedicated directory so PrivateTmp=true can remain enabled.
+# Ensure tmux sessions meant for tmux-deck are started with the same TMUX_TMPDIR.
+Environment=TMUX_TMPDIR=/run/tmux-deck
+
+# Sandboxing & privilege hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+RuntimeDirectory=tmux-deck
+RuntimeDirectoryMode=0700
+StateDirectory=tmux-deck
+StateDirectoryMode=0700
+ConfigurationDirectory=tmux-deck
+ReadWritePaths=/var/lib/tmux-deck /run/tmux-deck
+
+[Install]
+WantedBy=multi-user.target

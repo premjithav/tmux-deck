@@ -1,0 +1,51 @@
+# tmux-deck configuration
+# Copy to config.yaml and adjust before running.
+
+listen:
+  # Always bind to loopback when fronted by Caddy/nginx.
+  # Startup refuses non-loopback hosts unless auth.mode is configured.
+  host: "127.0.0.1"
+  port: 3000
+
+security:
+  # Strict regex for tmux session names
+  sessionNameRegex: "^[A-Za-z0-9._-]{1,64}$"
+  # Allowed Host headers (anti-DNS-rebinding)
+  allowedHosts:
+    - "127.0.0.1:3000"
+    - "localhost:3000"
+    - "localhost:8443"
+  # Allowed Origin headers for WebSocket upgrades & state-changing requests
+  allowedOrigins:
+    - "http://127.0.0.1:3000"
+    - "http://localhost:3000"
+    - "https://localhost:8443"
+  # Optional allowlist of root directories for POST /api/sessions ("+ Session" button).
+  # Leave empty [] to disable creating new sessions from the UI.
+  allowedSessionDirs: []
+  # Optional allowlist of root directories for the Files browser drawer (upload/download).
+  # Leave empty [] to disable file browsing/transfers completely.
+  allowedFileDirs: []
+
+auth:
+  # "none" (only allowed on loopback for local dev/SSH tunnel),
+  # "local" (built-in scrypt login + cookie), or
+  # "proxy_header" (trust X-Forwarded-User ONLY from 127.0.0.1/::1)
+  mode: "local"
+  allowedUsers:
+    - "admin"
+  # Generate with: node -e "const c=require('crypto'); const s=c.randomBytes(16).toString('hex'); c.scrypt('CHANGE_ME',s,64,(e,k)=>console.log('scrypt$'+s+'$'+k.toString('hex')))"
+  users:
+    admin: "scrypt$00000000000000000000000000000000$000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  proxyHeaderName: "x-forwarded-user"
+  cookieSecure: true
+  sessionTtlMinutes: 480
+  maxFailedAttempts: 5
+  lockoutMinutes: 15
+
+limits:
+  idleTimeoutMinutes: 30
+  maxConcurrentPanes: 16
+  maxUploadBytes: 104857600
+
+dataDir: "./data"

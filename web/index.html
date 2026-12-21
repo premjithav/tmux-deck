@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tmux-deck</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/vendor/xterm.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="login-screen" class="hidden">
+    <form id="login-form" class="login-card">
+      <div class="login-brand">
+        <span class="brand-dot"></span>
+        <h1>tmux-deck</h1>
+      </div>
+      <p class="login-sub">Sign in to attach to tmux sessions</p>
+      <label>
+        Username
+        <input id="login-user" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required />
+      </label>
+      <label>
+        Password
+        <input id="login-pass" type="password" autocomplete="current-password" required />
+      </label>
+      <div id="login-error" class="login-error"></div>
+      <button type="submit" class="btn-primary">Sign In</button>
+    </form>
+  </div>
+
+  <div id="app" class="hidden">
+    <header id="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>tmux-deck</span>
+      </div>
+      <div id="tab-bar" role="tablist"></div>
+      <button id="new-tab-btn" type="button" class="icon-btn" title="New tab">+</button>
+      <div class="spacer"></div>
+      <div class="view-switch" role="group" aria-label="Layout view mode">
+        <button id="view-tabs-btn" type="button" class="seg-btn active" title="Tabs &amp; split view (Alt+G)">Tabs</button>
+        <button id="view-grid-btn" type="button" class="seg-btn" title="Tile grid view of all panes (Alt+G)">Grid</button>
+      </div>
+      <button id="refresh-btn" type="button" class="ghost-btn" title="Refresh tmux sessions">Refresh</button>
+      <button id="new-session-btn" type="button" class="ghost-btn hidden" title="Create a new tmux session">+ Session</button>
+      <button id="files-btn" type="button" class="ghost-btn hidden" title="Toggle session file browser">Files</button>
+      <button id="notes-btn" type="button" class="ghost-btn" title="Toggle persistent notes scratchpad">Notes</button>
+      <button id="mobile-keys-btn" type="button" class="ghost-btn mobile-only" title="Toggle touch keybar">Keys</button>
+      <span id="global-status" class="pill-badge">0 sessions</span>
+      <span id="user-badge" class="user-badge"></span>
+      <button id="logout-btn" type="button" class="ghost-btn hidden">Logout</button>
+    </header>
+
+    <div id="main-row">
+      <main id="workspace"></main>
+      <main id="grid-workspace" class="hidden"></main>
+      <aside id="files-pane" class="hidden" aria-label="Session files">
+        <div id="files-resizer" class="notes-resizer" title="Drag to resize files width"></div>
+        <div class="notes-shell files-shell">
+          <div class="notes-header files-header">
+            <span class="notes-title">Files</span>
+            <button id="files-follow-btn" type="button" class="pane-btn active" title="Auto-follow active session working directory">Follow</button>
+            <button id="files-up-btn" type="button" class="pane-btn" title="Go to parent directory">↑</button>
+            <button id="files-mkdir-btn" type="button" class="pane-btn" title="Create new folder">+Dir</button>
+            <button id="files-upload-btn" type="button" class="pane-btn" title="Upload files to current directory">Upload</button>
+            <button id="files-refresh-btn" type="button" class="pane-btn" title="Refresh directory">↻</button>
+            <button id="files-close-btn" type="button" class="pane-btn pane-close-btn" title="Hide files">×</button>
+            <input id="files-upload-input" type="file" multiple class="hidden" />
+          </div>
+          <div class="files-pathbar">
+            <select id="files-root-select" class="hidden" aria-label="Allowed root directory"></select>
+            <div id="files-breadcrumbs" class="files-breadcrumbs"></div>
+            <label class="files-hidden-toggle" title="Show dotfiles">
+              <input id="files-show-hidden" type="checkbox" />
+              <span>.*</span>
+            </label>
+          </div>
+          <div id="files-notice" class="files-notice hidden"></div>
+          <div id="files-list" class="files-list" role="list"></div>
+          <div id="files-drop-overlay" class="files-drop-overlay hidden">Drop files to upload here</div>
+          <div id="files-progress" class="files-progress hidden">
+            <div class="files-progress-row">
+              <span id="files-progress-label" class="files-progress-label">Uploading…</span>
+              <button id="files-progress-cancel" type="button" class="pane-btn">Cancel</button>
+            </div>
+            <div class="files-progress-track">
+              <div id="files-progress-bar" class="files-progress-bar"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <aside id="notes-pane" class="hidden" aria-label="Persistent notes">
+        <div id="notes-resizer" class="notes-resizer" title="Drag to resize notes width"></div>
+        <div class="notes-shell">
+          <div class="notes-header">
+            <span class="notes-title">Notes</span>
+            <span id="notes-status" class="notes-status">saved</span>
+            <button id="notes-copy-btn" type="button" class="pane-btn" title="Copy all notes">Copy</button>
+            <button id="notes-close-btn" type="button" class="pane-btn pane-close-btn" title="Hide notes">×</button>
+          </div>
+          <textarea
+            id="notes-editor"
+            placeholder="Paste important links, commands, or snippets here (auto-saved to file)..."
+            spellcheck="false"
+          ></textarea>
+          <div id="notes-links" class="notes-links hidden" aria-label="Detected links"></div>
+        </div>
+      </aside>
+    </div>
+
+    <div id="mobile-keybar" class="mobile-only hidden" role="toolbar" aria-label="Mobile terminal keys">
+      <button type="button" class="mkey" data-seq="&#x1b;">Esc</button>
+      <button type="button" class="mkey" data-seq="&#x09;">Tab</button>
+      <button type="button" class="mkey" id="mkey-ctrl">Ctrl</button>
+      <button type="button" class="mkey" data-seq="&#x03;">^C</button>
+      <button type="button" class="mkey" data-seq="&#x02;">^B</button>
+      <button type="button" class="mkey" data-seq="&#x1b;[A">↑</button>
+      <button type="button" class="mkey" data-seq="&#x1b;[B">↓</button>
+      <button type="button" class="mkey" data-seq="&#x1b;[D">←</button>
+      <button type="button" class="mkey" data-seq="&#x1b;[C">→</button>
+      <button type="button" class="mkey" data-seq="&#x0d;">⏎</button>
+    </div>
+
+    <footer id="statusbar">
+      <span id="status-left">Ready</span>
+      <span class="spacer"></span>
+      <span class="status-hints">Alt+1..9 tabs · Alt+[/] cycle · Alt+G grid · Drag dividers to resize</span>
+    </footer>
+  </div>
+
+  <div id="new-session-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="new-session-title">
+    <form id="new-session-form" class="login-card modal-card">
+      <div class="modal-head">
+        <h2 id="new-session-title">New tmux session</h2>
+        <button id="new-session-cancel" type="button" class="pane-btn">×</button>
+      </div>
+      <label>
+        Session name
+        <input id="new-session-name" type="text" placeholder="e.g. work-codex" autocapitalize="none" autocorrect="off" spellcheck="false" required />
+      </label>
+      <label>
+        Allowed root
+        <select id="new-session-root"></select>
+      </label>
+      <label>
+        Working directory
+        <input id="new-session-dir" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" required />
+      </label>
+      <label class="modal-check">
+        <input id="new-session-newtab" type="checkbox" checked />
+        <span>Open in a new tab</span>
+      </label>
+      <div id="new-session-error" class="login-error"></div>
+      <div class="modal-actions">
+        <button id="new-session-cancel-btn" type="button" class="ghost-btn">Cancel</button>
+        <button type="submit" class="btn-primary">Create Session</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="/vendor/xterm.js"></script>
+  <script src="/vendor/addon-fit.js"></script>
+  <script src="/vendor/addon-canvas.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+	admin off
+	auto_https disable_redirects
+	default_sni localhost
+}
+
+https://localhost:9443, https://tmux-deck.vpn.internal:9443 {
+	tls internal
+
+	reverse_proxy tmux-deck:3000 {
+		header_up Host {http.request.hostport}
+		header_up Origin {http.request.header.Origin}
+	}
+}

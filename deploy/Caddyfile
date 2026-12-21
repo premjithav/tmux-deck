@@ -1,0 +1,31 @@
+# Caddyfile for tmux-deck behind TLS on the company VPN interface.
+# Replace tmux-deck.vpn.internal and the VPN bind IP as appropriate.
+
+{
+	# Disable admin API if not needed
+	admin off
+}
+
+tmux-deck.vpn.internal:8443 {
+	# Bind only to your VPN interface IP in production:
+	# bind 100.64.0.10
+
+	# Use internal PKI / company CA / self-signed TLS for VPN-only hosts:
+	tls internal
+
+	encode zstd gzip
+
+	# Optional: if using Caddy basic_auth + proxy_header auth mode in tmux-deck:
+	# basic_auth {
+	# 	alice $2a$14$...
+	# }
+
+	reverse_proxy 127.0.0.1:3000 {
+		# Caddy v2 passes WebSocket Upgrade/Connection headers automatically.
+		# Preserve Host and Origin so tmux-deck's Host & Origin checks work accurately.
+		header_up Host {http.request.hostport}
+		header_up Origin {http.request.header.Origin}
+		# If using proxy_header auth mode:
+		# header_up X-Forwarded-User {http.auth.user.id}
+	}
+}
