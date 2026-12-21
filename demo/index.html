@@ -131,24 +131,24 @@ const SESSIONS = {
   dev: {
     label: 'dev', cwd: '~/rva23-webos', stamp: '22:16 21-Dec-26',
     panes: [
-      { win: 'zsh', title: 'main', code: 'zsh', body: '<span class="prm">$</span> git status --short --branch\n<span class="dim">## phase-03-linux-boot...origin/phase-03-linux-boot</span>\n<span class="prm">$</span> ls docs/\narchitecture.md  bootflow.md  memory-map.md\n<span class="prm">$</span> ' CURSOR },
-      { win: 'bash', title: 'tests', code: 'bash', body: '<span class="prm">$</span> bash scripts/build-firmware.sh\n<span class="dim">built firmware/baremetal/hello.elf</span>\n<span class="prm">$</span> curl -sI https://premjith.in/rva23/ | head -1\n<span class="dim">HTTP/2 200</span>\n<span class="prm">$</span> ' CURSOR },
+      { win: 'zsh', title: 'main', code: 'zsh', body: '<span class="prm">$</span> git status --short --branch\n<span class="dim">## phase-03-linux-boot...origin/phase-03-linux-boot</span>\n<span class="prm">$</span> ls docs/\narchitecture.md  bootflow.md  memory-map.md\n<span class="prm">$</span> ' + CURSOR },
+      { win: 'bash', title: 'tests', code: 'bash', body: '<span class="prm">$</span> bash scripts/build-firmware.sh\n<span class="dim">built firmware/baremetal/hello.elf</span>\n<span class="prm">$</span> curl -sI https://premjith.in/rva23/ | head -1\n<span class="dim">HTTP/2 200</span>\n<span class="prm">$</span> ' + CURSOR },
     ],
     files: ['browser/', 'docs/', 'emulator/', 'firmware/', 'kernel/', 'rootfs/', 'README.md'],
   },
   srv: {
     label: 'srv', cwd: '/srv/app', stamp: '22:16 21-Dec-26',
     panes: [
-      { win: 'bash', title: 'server', code: 'bash', body: '<span class="prm">$</span> docker ps --format "{{.Names}} {{.Status}}"\n<span class="dim">tmux-deck   Up 2 days</span>\n<span class="prm">$</span> tmux ls\n<span class="dim">dev: 2 windows (created Tue Dec 22)</span>\n<span class="prm">$</span> ' CURSOR },
-      { win: 'zsh', title: 'logs', code: 'zsh', body: '<span class="prm">$</span> tail -f data/audit.jsonl\n<span class="dim">{"op":"session.attach","ok":true}</span>\n<span class="dim">{"op":"file.download","ok":true}</span>\n<span class="prm">$</span> ' CURSOR },
+      { win: 'bash', title: 'server', code: 'bash', body: '<span class="prm">$</span> docker ps --format "{{.Names}} {{.Status}}"\n<span class="dim">tmux-deck   Up 2 days</span>\n<span class="prm">$</span> tmux ls\n<span class="dim">dev: 2 windows (created Tue Dec 22)</span>\n<span class="prm">$</span> ' + CURSOR },
+      { win: 'zsh', title: 'logs', code: 'zsh', body: '<span class="prm">$</span> tail -f data/audit.jsonl\n<span class="dim">{"op":"session.attach","ok":true}</span>\n<span class="dim">{"op":"file.download","ok":true}</span>\n<span class="prm">$</span> ' + CURSOR },
     ],
     files: ['app/', 'config.yaml', 'data/', 'docker-compose.yml', 'logs/'],
   },
   build: {
     label: 'build', cwd: '~/rva23-webos', stamp: '22:17 21-Dec-26',
     panes: [
-      { win: 'zsh', title: 'phase3', code: 'zsh', body: '<span class="prm">$</span> ls kernel/build firmware/build rootfs/build\n<span class="dim">fw_dynamic.bin  Image  initramfs.cpio.gz</span>\n<span class="prm">$</span> ' CURSOR },
-      { win: 'bash', title: 'qemu', code: 'bash', body: '<span class="prm">$</span> ls -lh emulator/build/\n<span class="dim">qemu-system-riscv64.wasm  40M</span>\n<span class="prm">$</span> ' CURSOR },
+      { win: 'zsh', title: 'phase3', code: 'zsh', body: '<span class="prm">$</span> ls kernel/build firmware/build rootfs/build\n<span class="dim">fw_dynamic.bin  Image  initramfs.cpio.gz</span>\n<span class="prm">$</span> ' + CURSOR },
+      { win: 'bash', title: 'qemu', code: 'bash', body: '<span class="prm">$</span> ls -lh emulator/build/\n<span class="dim">qemu-system-riscv64.wasm  40M</span>\n<span class="prm">$</span> ' + CURSOR },
     ],
     files: ['emulator/build/', 'firmware/build/', 'kernel/build/', 'rootfs/build/'],
   },
